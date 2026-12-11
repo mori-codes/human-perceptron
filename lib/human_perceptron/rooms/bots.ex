@@ -27,14 +27,18 @@ defmodule HumanPerceptron.Rooms.Bots do
     GenServer.cast(server, {:submit_message, user_id, message})
   end
 
+  def start_game(server) do
+    GenServer.cast(server, :start_game)
+  end
+
   @impl true
   def init({room_id, players}) do
     {:ok, State.create_room(room_id, players)}
   end
 
   @impl true
-  def handle_continue(:new_messages_broadcast, state) do
-    Phoenix.PubSub.broadcast(HumanPerceptron.PubSub, "room-messages-#{state.id}", :new)
+  def handle_continue(:updates, state) do
+    Phoenix.PubSub.broadcast(HumanPerceptron.PubSub, "room-update-#{state.id}", :new)
 
     {:noreply, state}
   end
@@ -62,12 +66,12 @@ defmodule HumanPerceptron.Rooms.Bots do
     state = State.consume_buffer(state)
     Process.send_after(self(), :extract_bot_message, Enum.random(1000..2500))
 
-    {:noreply, state, {:continue, :new_messages_broadcast}}
+    {:noreply, state, {:continue, :updates}}
   end
 
   @impl true
   def handle_cast({:new_message, player, message}, state) do
-    {:noreply, state |> State.new_message(player, message), {:continue, :new_messages_broadcast}}
+    {:noreply, state |> State.new_message(player, message), {:continue, :updates}}
   end
 
   @impl true
@@ -87,13 +91,17 @@ defmodule HumanPerceptron.Rooms.Bots do
   end
 
   @impl true
+  def handle_cast(:start_game, state) do
+    {:noreply, State.start_game(state), {:continue, :updates}}
+  end
+
+  @impl true
   def handle_call(:get_state, _from, state) do
     {:reply, state, state}
   end
 
   @impl true
   def handle_call({:get_player, real_id}, _from, state) do
-    IO.inspect(state)
     {:reply, State.get_player_tag(state, real_id), state}
   end
 end

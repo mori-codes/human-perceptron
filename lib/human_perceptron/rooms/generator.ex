@@ -61,8 +61,7 @@ defmodule HumanPerceptron.Rooms.Generator do
     Your roles/users are:
     #{get_bots_description(bots)}
     """
-
-    IO.inspect("System Prompt Generated: #{prompt}")
+    prompt
   end
 
   defp get_bots_description(bots) do
@@ -73,7 +72,6 @@ defmodule HumanPerceptron.Rooms.Generator do
   defp get_input_prompt([]) do
     prompt = "This is the start of the stream, no context yet"
 
-    IO.inspect("Prompt Input Generated: #{prompt}")
     prompt
   end
 
@@ -84,7 +82,6 @@ defmodule HumanPerceptron.Rooms.Generator do
     #{get_latest_messages(messages)}
     """
 
-    IO.inspect("Prompt Input Generated: #{prompt}")
     prompt
   end
 

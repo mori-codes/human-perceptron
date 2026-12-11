@@ -1,5 +1,6 @@
 defmodule HumanPerceptron.Rooms.State do
   defstruct id: nil,
+            state: :waiting,
             players: %{},
             messages: [],
             bots: %{},
@@ -97,7 +98,6 @@ defmodule HumanPerceptron.Rooms.State do
       nil ->
         {name, usernames} = extract_random_username(room)
 
-        IO.inspect({name, usernames})
         room
         |> Map.put(:available_names, usernames)
         |> Map.update(:players, %{real_id => %{player_name: name}}, fn prev ->
@@ -145,5 +145,10 @@ defmodule HumanPerceptron.Rooms.State do
       "Zynx99",
       "Nyxie04"
     ]
+  end
+
+  @spec start_game(room :: %HumanPerceptron.Rooms.State{}) :: %HumanPerceptron.Rooms.State{}
+  def start_game(room) do
+    room |> Map.put(:state, :playing)
   end
 end
