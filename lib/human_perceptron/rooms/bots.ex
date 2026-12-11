@@ -31,6 +31,10 @@ defmodule HumanPerceptron.Rooms.Bots do
     GenServer.cast(server, :start_game)
   end
 
+  def get_players(server) do
+    GenServer.call(server, :get_players)
+  end
+
   @impl true
   def init({room_id, players}) do
     {:ok, State.create_room(room_id, players)}
@@ -82,7 +86,7 @@ defmodule HumanPerceptron.Rooms.Bots do
 
   @impl true
   def handle_cast({:join, user_id}, state) do
-    {:noreply, State.join_room(state, user_id)}
+    {:noreply, State.join_room(state, user_id), {:continue, :updates}}
   end
 
   @impl true
@@ -103,5 +107,10 @@ defmodule HumanPerceptron.Rooms.Bots do
   @impl true
   def handle_call({:get_player, real_id}, _from, state) do
     {:reply, State.get_player_tag(state, real_id), state}
+  end
+
+  @impl true
+  def handle_call(:get_players, _from, state) do
+    {:reply, State.get_players(state), state}
   end
 end

@@ -151,4 +151,12 @@ defmodule HumanPerceptron.Rooms.State do
   def start_game(room) do
     room |> Map.put(:state, :playing)
   end
+
+  @spec get_players(room :: %HumanPerceptron.Rooms.State{}) :: list()
+  def get_players(room) do
+    players = room.players |> Map.values() |> Enum.map(fn player -> player.player_name end)
+    bots = room.bots |> Enum.map(fn ({username, _}) -> username end)
+
+    Enum.shuffle(players ++ bots)
+  end
 end

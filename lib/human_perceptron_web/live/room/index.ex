@@ -12,8 +12,7 @@ defmodule HumanPerceptronWeb.Room.Index do
      |> assign_room_id(id)
      |> assign_room(id, user_id)
      |> assign_player_tag(user_id)
-     |> assign_room_state()
-     |> assign_messages()
+     |> assign_room_data()
      |> assign_chat_form()}
   end
 
@@ -32,8 +31,16 @@ defmodule HumanPerceptronWeb.Room.Index do
     socket |> assign(:player_tag, Bots.get_player_from_user_id(room, user_id).player_name)
   end
 
+  defp assign_room_data(socket) do
+    socket |> assign_room_state() |> assign_players() |> assign_messages()
+  end
+
   defp assign_room_state(%{assigns: %{room: room}} = socket) do
     socket |> assign(:room_state, Bots.get_room(room).state)
+  end
+
+  defp assign_players(%{assigns: %{room: room}} = socket) do
+    socket |> assign(:players, Bots.get_players(room))
   end
 
   defp assign_messages(%{assigns: %{room: room}} = socket) do
@@ -46,7 +53,7 @@ defmodule HumanPerceptronWeb.Room.Index do
 
   @impl true
   def handle_info(:new, socket) do
-    {:noreply, socket |> assign_room_state() |> assign_messages()}
+    {:noreply, socket |> assign_room_data()}
   end
 
   @impl true

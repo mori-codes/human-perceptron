@@ -1,10 +1,31 @@
-<div>
-  <p>Room is waiting to be filled up</p>
+<div class="flex gap-4">
+  <div>
+    <p>Room is waiting to be filled up</p>
+    
+    <button
+      phx-click="start_game"
+      class="bg-black p-1 px-2 rounded-sm text-white"
+    >
+      Start game
+    </button>
+  </div>
   
-  <button
-    phx-click="start_game"
-    class="bg-black p-1 px-2 rounded-sm text-white"
-  >
-    Start game
-  </button>
+  <div class="grow">
+    <h3 class="bg-black p-1 text-white max-w-fit">
+      Moderators
+    </h3>
+    <div class="border p-4"></div>
+    
+    <h3 class="bg-black p-1 text-white max-w-fit mt-2">
+      Players
+    </h3>
+    <div class="border">
+      <div
+        :for={player <- @players}
+        class={["p-2", player == @player_tag && "font-bold"]}
+      >
+        {player} <span :if={player == @player_tag}>(you)</span>
+      </div>
+    </div>
+  </div>
 </div>
