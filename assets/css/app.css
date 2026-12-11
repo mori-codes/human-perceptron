@@ -1,0 +1,7 @@
+@import "tailwindcss" source(none);
+@import "phoenix-colocated/human_perceptron/colocated.css";
+@source "../css";
+@source "../js";
+@source "../../lib/human_perceptron_web";
+/* Required for Tailwind to automatically pick up changes in colocated CSS files in dev */
+@source "../../_build/dev/phoenix-colocated/human_perceptron/*/";

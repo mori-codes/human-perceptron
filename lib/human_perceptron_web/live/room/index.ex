@@ -1,0 +1,57 @@
+defmodule HumanPerceptronWeb.Room.Index do
+  use HumanPerceptronWeb, :live_view
+  alias HumanPerceptron.Rooms.{Bots, Manager}
+
+  @impl true
+  def mount(%{"id" => id}, %{"user_id" => user_id}, socket) do
+    Phoenix.PubSub.subscribe(HumanPerceptron.PubSub, "room-messages-#{id}")
+
+    {:ok,
+     socket
+     |> assign_room_id(id)
+     |> assign_room(id, user_id)
+     |> assign_player_tag(user_id)
+     |> assign_messages()
+     |> assign_chat_form()}
+  end
+
+  defp assign_room_id(socket, room_id) do
+    socket
+    |> assign(:room_id, room_id)
+  end
+
+  defp assign_room(socket, room_id, user_id) do
+    room =  Manager.get_room(room_id)
+    Bots.join_room(room, user_id)
+    socket |> assign(:room, room)
+  end
+
+  defp assign_player_tag(%{assigns: %{room: room}} = socket, user_id) do
+    socket |> assign(:player_tag, Bots.get_player_from_user_id(room, user_id).player_name)
+  end
+
+  defp assign_messages(%{assigns: %{room: room}} = socket) do
+    socket |> assign(:messages, Bots.get_room(room).messages)
+  end
+
+  defp assign_chat_form(socket) do
+    socket |> assign(:chat_form, to_form(%{"chat-message" => nil}, as: :user))
+  end
+
+  @impl true
+  def handle_info(:new, socket) do
+    {:noreply, socket |> assign_messages()}
+  end
+
+  @impl true
+  def handle_event("start_generation", _payload, %{assigns: %{room: room}} = socket) do
+    Bots.generate_interactions(room)
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("chat_submit", %{"chat-message"  => chat_message}, %{assigns: %{room: room, player_tag: player_tag}} = socket) do
+    Bots.submit_message(room, player_tag, chat_message)
+    {:noreply, socket}
+  end
+end

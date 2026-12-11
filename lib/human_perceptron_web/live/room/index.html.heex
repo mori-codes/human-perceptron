@@ -1,0 +1,64 @@
+<style :type={HumanPerceptronWeb.ColocatedCSS}>
+  .message {
+    opacity: 1;
+    padding: 8px;
+    transition: opacity 0.2s, background-color 0.2s;
+    border-radius: var(--radius-md);
+
+    @starting-style {
+      opacity: 0
+    }
+  }
+
+  .message:hover {
+    background-color:  var(--color-gray-400)
+  }
+
+  .chat-box {
+    position: relative;
+    height: 150px;
+
+    textarea {
+      width: 100%;
+      height: 100%;
+      padding: calc(var(--spacing) * 2);
+      resize: none;
+      border: 1px solid;
+      border-color: var(--color-gray-700);
+      border-radius: var(--radius-md);
+    }
+
+    button {
+      position: absolute;
+      bottom: 16px;
+      right: 16px;
+      background: var(--color-black);
+      color: var(--color-white);
+      padding: calc(var(--spacing) * 2);
+      border-radius: var(--radius-sm);
+    }
+
+    svg {
+      height: 16px
+    }
+  }
+</style>
+
+<div>
+  <h1 class="text-3xl font-semibold">{@room_id}</h1>
+  <p class="mt-1 mb-2">You are {@player_tag}</p>
+  
+  <button phx-click="start_generation" class="bg-black p-2 rounded-md font-semibold text-white">Start Generation</button>
+  <div class="flex flex-col-reverse max-h-125 overflow-auto mt-4">
+    <div :for={{user, message} <- @messages} class="message">
+      <strong>{user}:</strong> {message}
+    </div>
+  </div>
+  
+  <.form id="chat-submission" for={@chat_form} phx-submit="chat_submit">
+    <div class="chat-box">
+      <textarea placeholder="Chat here" name="chat-message" />
+      <button type="submit"><.icon name="arrow-turn-down-left" /></button>
+    </div>
+  </.form>
+</div>

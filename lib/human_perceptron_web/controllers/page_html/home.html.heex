@@ -1,0 +1,13 @@
+<div>
+  <form method="POST" action={~p"/room"}>
+    <button class="bg-black p-1 px-2 rounded-sm text-white">Create Room</button>
+    <input hidden name="_csrf_token" value={Plug.CSRFProtection.get_csrf_token()} />
+  </form>
+  <form method="POST" action={~p"/room/join"}>
+    <label class="block mt-4 mb-1">
+      Code: <input class="p-1 rounded-sm border" name="room-id" />
+    </label>
+    <input hidden name="_csrf_token" value={Plug.CSRFProtection.get_csrf_token()} />
+    <button type="submit" class="bg-black p-1 px-2 rounded-sm text-white">Join Room</button>
+  </form>
+</div>
