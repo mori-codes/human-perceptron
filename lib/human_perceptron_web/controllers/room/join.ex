@@ -11,7 +11,8 @@ defmodule HumanPerceptronWeb.JoinController do
   def join(conn, _params) do
     room_id = conn.body_params["room-id"]
 
-    case Manager.get_room(room_id) do
+    # TODO: Fail condition
+    case Manager.get_room(room_id, false) do
       nil -> redirect(conn, to: "/404")
       _ -> redirect(conn, to: ~p"/room/#{room_id}")
     end

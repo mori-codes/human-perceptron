@@ -23,6 +23,10 @@ defmodule HumanPerceptron.Rooms.Bots do
     GenServer.call(server, {:get_player, user_id})
   end
 
+  def get_player_role(server, user_id) do
+    GenServer.call(server, {:get_player_role, user_id})
+  end
+
   def submit_message(server, user_id, message) do
     GenServer.cast(server, {:submit_message, user_id, message})
   end
@@ -107,6 +111,11 @@ defmodule HumanPerceptron.Rooms.Bots do
   @impl true
   def handle_call({:get_player, real_id}, _from, state) do
     {:reply, State.get_player_tag(state, real_id), state}
+  end
+
+  @impl true
+  def handle_call({:get_player_role, real_id}, _from, state) do
+    {:reply, State.get_player_role(state, real_id), state}
   end
 
   @impl true

@@ -1,12 +1,13 @@
 <div class="flex gap-4">
-  <div>
+  <div class="flex flex-col items-center min-w-75 gap-2">
     <p>Room is waiting to be filled up</p>
     
     <button
       phx-click="start_game"
-      class="bg-black p-1 px-2 rounded-sm text-white"
+      class="bg-black p-1 px-2 rounded-sm text-white text-center"
+      :if={@player_role == :moderator}
     >
-      Start game
+      Start Stream
     </button>
   </div>
   
@@ -14,7 +15,9 @@
     <h3 class="bg-black p-1 text-white max-w-fit">
       Moderators
     </h3>
-    <div class="border p-4"></div>
+    <div class="border p-4">
+    <p :if={@player_role == :moderator}>You are the moderator </p>
+    </div>
     
     <h3 class="bg-black p-1 text-white max-w-fit mt-2">
       Players

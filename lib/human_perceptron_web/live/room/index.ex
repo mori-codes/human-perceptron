@@ -9,11 +9,16 @@ defmodule HumanPerceptronWeb.Room.Index do
 
     {:ok,
      socket
+     |> put_private_user_id(user_id)
      |> assign_room_id(id)
-     |> assign_room(id, user_id)
-     |> assign_player_tag(user_id)
+     |> assign_room(id)
+     |> assign_player_tag()
      |> assign_room_data()
      |> assign_chat_form()}
+  end
+
+  defp put_private_user_id(socket, user_id) do
+    socket |> put_private(:human_perceptron_user_id, user_id)
   end
 
   defp assign_room_id(socket, room_id) do
@@ -21,18 +26,18 @@ defmodule HumanPerceptronWeb.Room.Index do
     |> assign(:room_id, room_id)
   end
 
-  defp assign_room(socket, room_id, user_id) do
-    room = Manager.get_room(room_id)
+  defp assign_room(%{private: %{human_perceptron_user_id: user_id}} = socket, room_id) do
+    room = Manager.get_room(room_id, connected?(socket))
     Bots.join_room(room, user_id)
     socket |> assign(:room, room)
   end
 
-  defp assign_player_tag(%{assigns: %{room: room}} = socket, user_id) do
+  defp assign_player_tag(%{assigns: %{room: room}, private: %{human_perceptron_user_id: user_id}} = socket) do
     socket |> assign(:player_tag, Bots.get_player_from_user_id(room, user_id).player_name)
   end
 
   defp assign_room_data(socket) do
-    socket |> assign_room_state() |> assign_players() |> assign_messages()
+    socket |> assign_room_state() |> assign_player_role() |> assign_players() |> assign_messages()
   end
 
   defp assign_room_state(%{assigns: %{room: room}} = socket) do
@@ -45,6 +50,10 @@ defmodule HumanPerceptronWeb.Room.Index do
 
   defp assign_messages(%{assigns: %{room: room}} = socket) do
     socket |> assign(:messages, Bots.get_room(room).messages)
+  end
+
+  defp assign_player_role(%{assigns: %{room: room}, private: %{human_perceptron_user_id: user_id}} = socket) do
+    socket |> assign(:player_role, Bots.get_player_role(room, user_id))
   end
 
   defp assign_chat_form(socket) do

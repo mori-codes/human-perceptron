@@ -1,4 +1,5 @@
 defmodule HumanPerceptron.Rooms.State do
+
   defstruct id: nil,
             state: :waiting,
             players: %{},
@@ -8,7 +9,9 @@ defmodule HumanPerceptron.Rooms.State do
             hp: 100,
             # TODO, have a list of topics
             stream_topic: "Reacting to cat videos",
-            available_names: []
+            available_names: [],
+            message_id_counter: 0,
+            moderator_id: 0
 
   @personalities [
     "You like to emote a lot. You barely talk. Spamming emotes is your life",
@@ -20,9 +23,11 @@ defmodule HumanPerceptron.Rooms.State do
     "You like to crack a bad joke from time to time"
   ]
 
+  @type room() :: %HumanPerceptron.Rooms.State{}
+
   @spec create_room(room_id :: bitstring(),
           players: %{bitstring() => any()}
-        ) :: %HumanPerceptron.Rooms.State{}
+        ) :: room()
   def create_room(room_id, players) do
     %HumanPerceptron.Rooms.State{}
     |> Map.put(:id, room_id)
@@ -32,10 +37,10 @@ defmodule HumanPerceptron.Rooms.State do
   end
 
   @spec new_message(
-          room :: %HumanPerceptron.Rooms.State{},
+          room :: room(),
           player :: bitstring(),
           message :: bitstring()
-        ) :: %HumanPerceptron.Rooms.State{}
+        ) :: room()
 
   def new_message(room, player, message) do
     room
@@ -43,29 +48,29 @@ defmodule HumanPerceptron.Rooms.State do
   end
 
   @spec new_messages(
-          room :: %HumanPerceptron.Rooms.State{},
+          room :: room(),
           messages :: []
-        ) :: %HumanPerceptron.Rooms.State{}
+        ) :: room()
   def new_messages(room, []) do
     room
   end
 
   @spec new_messages(
-          room :: %HumanPerceptron.Rooms.State{},
+          room :: room(),
           messages :: [%{bitstring() => bitstring()}]
-        ) :: %HumanPerceptron.Rooms.State{}
+        ) :: room()
   def new_messages(room, messages) do
     messages = Enum.map(messages, fn message -> {message["user"], message["message"]} end)
 
     room |> Map.update(:messages_buffer, messages, fn prev -> Enum.concat(prev, messages) end)
   end
 
-  @spec consume_buffer(room :: %HumanPerceptron.Rooms.State{}) :: %HumanPerceptron.Rooms.State{}
+  @spec consume_buffer(room :: room()) :: room()
   def consume_buffer(%{messages_buffer: []} = room) do
     room
   end
 
-  @spec consume_buffer(room :: %HumanPerceptron.Rooms.State{}) :: %HumanPerceptron.Rooms.State{}
+  @spec consume_buffer(room :: room()) :: room()
   def consume_buffer(room) do
     [message | rest] = room.messages_buffer
 
@@ -100,13 +105,32 @@ defmodule HumanPerceptron.Rooms.State do
 
         room
         |> Map.put(:available_names, usernames)
-        |> Map.update(:players, %{real_id => %{player_name: name}}, fn prev ->
-          Map.put(prev, real_id, %{player_name: name})
+        |> Map.update(:players, %{real_id => %{player_name: name, moderator_turn: 0}}, fn prev ->
+          Map.put(prev, real_id, %{player_name: name, moderator_turn: Map.keys(prev) |> length})
         end)
 
       _player ->
         room
     end
+  end
+
+  @spec get_player_role(room :: room(), real_id :: bitstring()) ::
+          :moderator | :chatter
+  def get_player_role(room, real_id) do
+    if room.moderator_id == room.players[real_id].moderator_turn do
+      :moderator
+    else
+      :chatter
+    end
+  end
+
+  # TODO: This doesn't work when a player leaves the room
+  # Some player ids will become unreachable
+  @spec rotate_moderator(room :: room()) :: room()
+  def rotate_moderator(room) do
+    num_players = Map.keys(room) |> length()
+
+    Map.update!(room, :moderator_id, fn prev -> rem(prev + 1, num_players) end)
   end
 
   def get_player_tag(room, real_id) do
@@ -147,15 +171,15 @@ defmodule HumanPerceptron.Rooms.State do
     ]
   end
 
-  @spec start_game(room :: %HumanPerceptron.Rooms.State{}) :: %HumanPerceptron.Rooms.State{}
+  @spec start_game(room :: room()) :: room()
   def start_game(room) do
     room |> Map.put(:state, :playing)
   end
 
-  @spec get_players(room :: %HumanPerceptron.Rooms.State{}) :: list()
+  @spec get_players(room :: room()) :: list()
   def get_players(room) do
     players = room.players |> Map.values() |> Enum.map(fn player -> player.player_name end)
-    bots = room.bots |> Enum.map(fn ({username, _}) -> username end)
+    bots = room.bots |> Enum.map(fn {username, _} -> username end)
 
     Enum.shuffle(players ++ bots)
   end
