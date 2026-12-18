@@ -7,14 +7,20 @@ defmodule HumanPerceptronWeb.Room.Index do
   def mount(%{"id" => id}, %{"user_id" => user_id}, socket) do
     Phoenix.PubSub.subscribe(HumanPerceptron.PubSub, "room-update-#{id}")
 
-    {:ok,
-     socket
-     |> put_private_user_id(user_id)
-     |> assign_room_id(id)
-     |> assign_room(id)
-     |> assign_player_tag()
-     |> assign_room_data()
-     |> assign_chat_form()}
+    case get_room_by_id(id, connected?(socket)) do
+      :not_found ->
+        {:ok, socket |> redirect(to: ~p"/404")}
+
+      room ->
+        {:ok,
+         socket
+         |> put_private_user_id(user_id)
+         |> assign_room_id(id)
+         |> assign_room(room)
+         |> assign_player_tag()
+         |> assign_room_data()
+         |> assign_chat_form()}
+    end
   end
 
   defp put_private_user_id(socket, user_id) do
@@ -26,13 +32,14 @@ defmodule HumanPerceptronWeb.Room.Index do
     |> assign(:room_id, room_id)
   end
 
-  defp assign_room(%{private: %{human_perceptron_user_id: user_id}} = socket, room_id) do
-    room = Manager.get_room(room_id, connected?(socket))
+  defp assign_room(%{private: %{human_perceptron_user_id: user_id}} = socket, room) do
     Bots.join_room(room, user_id)
     socket |> assign(:room, room)
   end
 
-  defp assign_player_tag(%{assigns: %{room: room}, private: %{human_perceptron_user_id: user_id}} = socket) do
+  defp assign_player_tag(
+         %{assigns: %{room: room}, private: %{human_perceptron_user_id: user_id}} = socket
+       ) do
     socket |> assign(:player_tag, Bots.get_player_from_user_id(room, user_id).player_name)
   end
 
@@ -52,7 +59,9 @@ defmodule HumanPerceptronWeb.Room.Index do
     socket |> assign(:messages, Bots.get_room(room).messages)
   end
 
-  defp assign_player_role(%{assigns: %{room: room}, private: %{human_perceptron_user_id: user_id}} = socket) do
+  defp assign_player_role(
+         %{assigns: %{room: room}, private: %{human_perceptron_user_id: user_id}} = socket
+       ) do
     socket |> assign(:player_role, Bots.get_player_role(room, user_id))
   end
 
@@ -94,5 +103,9 @@ defmodule HumanPerceptronWeb.Room.Index do
       :playing -> index(assigns)
       :done -> done(assigns)
     end
+  end
+
+  defp get_room_by_id(room_id, connected) do
+    Manager.get_room(room_id, connected)
   end
 end

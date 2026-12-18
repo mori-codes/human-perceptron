@@ -11,7 +11,7 @@ defmodule HumanPerceptron.Rooms.Manager do
     GenServer.start_link(__MODULE__, nil, name: __MODULE__)
   end
 
-  @spec get_room(id :: bitstring(), connected :: boolean()) :: pid()
+  @spec get_room(id :: bitstring(), connected :: boolean()) :: pid() | :not_found
   def get_room(id, connected) do
     GenServer.call(__MODULE__, {:get_room, id, connected})
   end
@@ -33,16 +33,17 @@ defmodule HumanPerceptron.Rooms.Manager do
 
   @impl true
   def handle_call({:get_room, id, connected}, {pid, _tag}, state) do
-    IO.puts("Joining game: #{connected}")
-    IO.inspect(pid)
-    {room, presence} = Map.get(state, id)
-    IO.inspect(presence)
+    IO.puts("Joining game")
 
-    if connected do
-      RoomPresence.player_joined(presence, pid)
-      {:reply, room, state}
-    else
-      {:reply, room, state}
+    {room, presence} = Map.get(state, id, {:not_found, :not_found})
+
+    case room do
+      :not_found ->
+        {:reply, :not_found, state}
+
+      _ ->
+        connected and RoomPresence.player_joined(presence, pid)
+        {:reply, room, state}
     end
   end
 
@@ -58,7 +59,9 @@ defmodule HumanPerceptron.Rooms.Manager do
   @impl true
   def handle_cast({:delete_room, id}, state) do
     IO.puts("TODO: Deleting #{id} for good")
+    {room, _presence} = Map.get(state, id)
+    Bots.close_room(room)
 
-    {:noreply, state}
+    {:noreply, state |> Map.delete(id)}
   end
 end

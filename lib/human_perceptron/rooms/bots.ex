@@ -39,6 +39,10 @@ defmodule HumanPerceptron.Rooms.Bots do
     GenServer.call(server, :get_players)
   end
 
+  def close_room(server) do
+    GenServer.cast(server, :close_game)
+  end
+
   @impl true
   def init({room_id, players}) do
     {:ok, State.create_room(room_id, players)}
@@ -101,6 +105,12 @@ defmodule HumanPerceptron.Rooms.Bots do
   @impl true
   def handle_cast(:start_game, state) do
     {:noreply, State.start_game(state), {:continue, :updates}}
+  end
+
+  # TODO: It should also cancel running requests
+  @impl true
+  def handle_cast(:close_game, state) do
+    {:stop, :normal, state}
   end
 
   @impl true

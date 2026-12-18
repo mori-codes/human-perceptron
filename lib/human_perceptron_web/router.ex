@@ -21,6 +21,8 @@ defmodule HumanPerceptronWeb.Router do
     post "/room/join", JoinController, :join
     post "/room", JoinController, :create
     live "/room/:id", Room.Index, :index
+
+    get "/404", PageController, :not_found
   end
 
   # Other scopes may use custom stacks.
