@@ -1,0 +1,105 @@
+<div>
+  <style :type={HumanPerceptronWeb.ColocatedCSS}>
+    @keyframes appear {
+      0% {
+        opacity: 0;
+        transform: translateY(150px)
+      }
+
+      100% {
+        opacity: 1;
+        transform: translateY(0)
+      }
+
+    }
+
+    .reveal {
+      opacity: 0;
+      animation: appear 0.2s ease-out forwards;
+      animation-delay: calc(sibling-index() * 200ms)
+    }
+
+    .reveal::after {
+      content: " "
+    }
+  </style>
+  
+  <div class="relative aspect-video w-full  p-2 bg-black" id="stream" phx-hook=".SlowReveal">
+    <p class="whitespace-nowrap absolute left-1/2 -translate-x-1/2 bottom-3 p-2 bg-gray-400/35 text-2xl text-white empty:hidden"></p>
+  </div>
+  
+  <h1 class="text-xl mt-2 mb-4">{@stream_title}</h1>
+  
+  <script :type={Phoenix.LiveView.ColocatedHook} name=".SlowReveal">
+    const CHARS_PER_LINE = 20
+    let target = null
+    const record = new Set()
+    let data = []
+    let currentIndex = 0
+    let pushing = false
+
+    function countLetters(words) {
+      return words.reduce((acc, word) => acc + word.length, 0)
+    }
+
+    function getChunk(from, messages) {
+      const words = []  
+      let index = from
+
+      while (index < messages.length && countLetters(words) < CHARS_PER_LINE) {
+        words.push(messages[index])
+        index++
+      }
+
+      return [index, words]
+    }
+
+    function addWordsToDom(target, words) {
+      while(target.firstChild) {
+        target.removeChild(target.firstChild)
+      }
+
+      for (const word of words) {
+        const span = document.createElement("span")
+        span.textContent = word
+        span.classList.add("reveal")
+        target.appendChild(span)
+        console.log(span)
+      }
+    }
+
+    function pushWords() {
+      console.log("Pushing", currentIndex)
+      const [to, words] = getChunk(currentIndex, data)
+      console.log(words)
+      addWordsToDom(target, words)
+      currentIndex = to
+
+      if (currentIndex < data.length) {
+        setTimeout(pushWords, (Math.random() * 1500) + 2000)
+      } else {
+        pushing = false
+      }
+    }
+
+    export default {
+        mounted() {
+            target = this.el.children[0]
+            window.addEventListener("phx:new_stream_content", event => {
+              const newMessages = event.detail.messages.filter(message => !record.has(message))
+              console.log(newMessages)
+              for (const message of newMessages) {
+                data = [...data, ...message.split(" ")]
+                record.add(message)
+              }
+              
+              
+              if (!pushing && newMessages.length){
+                pushing = true
+                pushWords()
+              }
+            })
+        },
+    }
+  </script>
+</div>

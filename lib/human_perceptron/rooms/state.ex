@@ -1,5 +1,4 @@
 defmodule HumanPerceptron.Rooms.State do
-
   defstruct id: nil,
             state: :waiting,
             players: %{},
@@ -9,6 +8,8 @@ defmodule HumanPerceptron.Rooms.State do
             hp: 100,
             # TODO, have a list of topics
             stream_topic: "Reacting to cat videos",
+            stream_title: "Waiting...",
+            stream_buffer: [],
             available_names: [],
             message_id_counter: 0,
             moderator_id: 0
@@ -63,6 +64,23 @@ defmodule HumanPerceptron.Rooms.State do
     messages = Enum.map(messages, fn message -> {message["user"], message["message"]} end)
 
     room |> Map.update(:messages_buffer, messages, fn prev -> Enum.concat(prev, messages) end)
+  end
+
+  @spec new_stream_title(room:: room(), stream_title: bitstring()) :: room()
+  def new_stream_title(room, stream_title) do
+    if stream_title do
+      room |> Map.put(:stream_title, stream_title)
+    else
+      room
+    end
+  end
+
+  @spec new_stream_chunk(
+          room :: room(),
+          chunk :: bitstring()
+        ) :: room()
+  def new_stream_chunk(room, chunk) do
+    room |> Map.update(:stream_buffer, [], fn prev -> [chunk | prev] end)
   end
 
   @spec consume_buffer(room :: room()) :: room()

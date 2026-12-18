@@ -19,7 +19,7 @@ defmodule HumanPerceptron.Rooms.Generator do
           messages: [
             %{
               role: "system",
-              content: get_system_prompt(room.bots)
+              content: get_system_prompt(room.bots, room.stream_topic)
             },
             %{role: "user", content: get_input_prompt(room.messages)}
           ],
@@ -31,36 +31,38 @@ defmodule HumanPerceptron.Rooms.Generator do
             rejectIfBusy: true
           },
           stream: false,
-          response_format: get_response_format()
+          response_format: get_response_format(Enum.empty?(room.messages))
         },
         auth: {:bearer, System.get_env("Cloudflare AI Workers API Key")},
         receive_timeout: 120_000
       )
 
-
-    {:ok, content} = IO.inspect(resp.body)
-    |> Map.get("choices")
-    |> Enum.at(0)
-    |> Map.get("message")
-    |> Map.get("content")
-    |> JSON.decode()
+    {:ok, content} =
+      IO.inspect(resp.body)
+      |> Map.get("choices")
+      |> Enum.at(0)
+      |> Map.get("message")
+      |> Map.get("content")
+      |> JSON.decode()
 
     content
   end
 
-  defp get_system_prompt(bots) do
+  defp get_system_prompt(bots, stream_topic) do
     prompt = """
     This is a game, where the goal is to be a moderator of a fake stream.
     Some users will be LLMs and some will be real players.
     The goal is to eliminate the real players, they will have to pass for bots.
     Your task is to generate the messages for the bots in the room, at least 20.
-    You don't need to impersonate the streamer.
+    Also, separately, generate the stream content following the topic #{stream_topic}.
     I'll provide the latest state of the chat so you can adapt your messages.
     You can mention other users using @{user}.
     You can use the following emotes: [:heart:, :joy:, :frown:, :smile:, :cool:, :poop:]
+    Unicode emojis are forbidden. Not mentioning with "@" is as well
     Your roles/users are:
     #{get_bots_description(bots)}
     """
+
     prompt
   end
 
@@ -94,7 +96,28 @@ defmodule HumanPerceptron.Rooms.Generator do
     |> Enum.join("\n")
   end
 
-  defp get_response_format() do
+  defp get_response_format(include_title) do
+    properties = %{
+      messages: %{
+        type: "array",
+        items: %{
+          type: "object",
+          properties: %{
+            user: %{type: "string"},
+            message: %{type: "string"}
+          },
+          required: ["user", "message"]
+        }
+      },
+      stream: %{
+        type: "string"
+      }
+    }
+    required = ["messages", "stream"]
+
+    properties = if include_title, do: Map.put(properties, :stream_title, %{type: "string"}), else: properties
+    required = if include_title, do: ["stream_title" | required], else: required
+
     %{
       type: "json_schema",
       json_schema: %{
@@ -102,20 +125,8 @@ defmodule HumanPerceptron.Rooms.Generator do
         strict: true,
         schema: %{
           type: "object",
-          properties: %{
-            messages: %{
-              type: "array",
-              items: %{
-                type: "object",
-                properties: %{
-                  user: %{type: "string"},
-                  message: %{type: "string"}
-                },
-                required: ["user", "message"]
-              }
-            }
-          },
-          required: ["messages"]
+          properties: properties,
+          required: required
         }
       }
     }

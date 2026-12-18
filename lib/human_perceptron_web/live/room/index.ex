@@ -44,7 +44,7 @@ defmodule HumanPerceptronWeb.Room.Index do
   end
 
   defp assign_room_data(socket) do
-    socket |> assign_room_state() |> assign_player_role() |> assign_players() |> assign_messages()
+    socket |> assign_room_state() |> assign_player_role() |> assign_players() |> assign_stream() |> assign_messages()
   end
 
   defp assign_room_state(%{assigns: %{room: room}} = socket) do
@@ -53,6 +53,10 @@ defmodule HumanPerceptronWeb.Room.Index do
 
   defp assign_players(%{assigns: %{room: room}} = socket) do
     socket |> assign(:players, Bots.get_players(room))
+  end
+
+  defp assign_stream(%{assigns: %{room: room}} = socket) do
+    socket |> assign(:stream_title, Bots.get_room(room).stream_title) |> assign(:streaming, Bots.get_room(room).stream_buffer)
   end
 
   defp assign_messages(%{assigns: %{room: room}} = socket) do
