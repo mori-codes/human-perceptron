@@ -43,7 +43,10 @@ config :esbuild,
 
 # Configure tailwind (the version is required)
 config :tailwind,
-  version: "4.2.3",
+  version: "4.3.5",
+  # TODO: Create a separate app.dev.css
+  # And a separate config for prod
+  # Due to problematic NODE_PATH watcher synergy
   human_perceptron: [
     args: ~w(
       --input=assets/css/app.css

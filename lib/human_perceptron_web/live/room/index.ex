@@ -1,4 +1,5 @@
 defmodule HumanPerceptronWeb.Room.Index do
+  import HumanPerceptronWeb.Room.Components
   use HumanPerceptronWeb, :live_view
   embed_templates "templates/*"
   alias HumanPerceptron.Rooms.{Bots, Manager}

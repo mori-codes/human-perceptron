@@ -1,0 +1,15 @@
+<div>
+  <p>
+    Reputation: {@amount}/100
+  </p>
+  <div
+    class={[
+      "hp-bar h-2 w-80 bg-red-900/50 rounded-full relative overflow-hidden",
+      "after:w-full after:h-full after:bg-red-700 after:absolute after:left-0 after:scale-x-(--progress) after:origin-left"
+    ]}
+    style={
+    "--progress: #{@amount}%" 
+  }
+  >
+  </div>
+</div>
