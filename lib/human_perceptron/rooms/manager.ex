@@ -7,7 +7,6 @@ defmodule HumanPerceptron.Rooms.Manager do
   alias HumanPerceptron.Rooms.{Bots, RoomPresence}
 
   def start_link(_) do
-    IO.puts("Room Manager Online")
     GenServer.start_link(__MODULE__, nil, name: __MODULE__)
   end
 
@@ -33,7 +32,6 @@ defmodule HumanPerceptron.Rooms.Manager do
 
   @impl true
   def handle_call({:get_room, id, connected}, {pid, _tag}, state) do
-    IO.puts("Joining game")
 
     {room, presence} = Map.get(state, id, {:not_found, :not_found})
 
@@ -49,7 +47,6 @@ defmodule HumanPerceptron.Rooms.Manager do
 
   @impl true
   def handle_call({:create_room, id, players}, _from, state) do
-    IO.puts("Creating room #{id}")
     {:ok, room} = Bots.start_link({id, players})
     {:ok, presence} = RoomPresence.start_link({id})
 
@@ -58,7 +55,6 @@ defmodule HumanPerceptron.Rooms.Manager do
 
   @impl true
   def handle_cast({:delete_room, id}, state) do
-    IO.puts("TODO: Deleting #{id} for good")
     {room, _presence} = Map.get(state, id)
     Bots.close_room(room)
 

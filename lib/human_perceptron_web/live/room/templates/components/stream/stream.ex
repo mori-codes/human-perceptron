@@ -7,7 +7,6 @@ defmodule HumanPerceptronWeb.Room.Components.Stream do
   end
 
   defp push_new_messages_event(socket, messages) do
-    IO.inspect(messages)
     socket |> push_event("new_stream_content", %{messages: messages})
   end
 end

@@ -11,14 +11,10 @@ defmodule HumanPerceptron.Rooms.MessageBuffer do
   end
 
   def consume(%{bot_messages: [], human_messages: {[], []}} = buffer) do
-    IO.puts("Consuming from buffer:(")
-
     {:empty, buffer}
   end
 
   def consume(%{bot_messages: [], human_messages: human_messages} = buffer) do
-    IO.puts("Consuming from buffer:I")
-
     {{:value, next_message}, rest} = :queue.out(human_messages)
 
     {next_message, buffer |> Map.put(:human_messages, rest)}
@@ -32,7 +28,6 @@ defmodule HumanPerceptron.Rooms.MessageBuffer do
 
   def consume(%{bot_messages: bot_messages, human_messages: human_messages} = buffer) do
     pick = :rand.uniform()
-    IO.puts("Consuming from buffer: #{pick}")
 
     if pick <= 0.25 do
       {{:value, next_message}, rest} = :queue.out(human_messages)

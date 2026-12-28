@@ -65,7 +65,6 @@ defmodule HumanPerceptron.Rooms.Bots do
 
   @impl true
   def handle_info({:new_batch, data}, state) do
-    IO.puts("SOMETHING NEW ARRIVED!")
     state = state |> State.new_stream_title(data["stream_title"]) |> State.new_messages(data["messages"]) |> State.new_stream_chunk(data["stream"])
 
     {:noreply, state, {:continue, :start_consuming_buffer}}

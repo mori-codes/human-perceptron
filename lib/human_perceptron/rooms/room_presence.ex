@@ -26,14 +26,12 @@ defmodule HumanPerceptron.Rooms.RoomPresence do
   def handle_cast({:player_joined, pid}, state) do
     Process.monitor(pid)
 
-    IO.puts("Player joined, num of players: #{Map.get(state, :players) |> MapSet.size() |> Kernel.+(1)}")
     {:noreply, Map.update!(state, :players, fn players -> MapSet.put(players, pid) end)}
   end
 
   @impl true
   def handle_info(:empty_room, %{players: players, room_id: room_id} = state) do
     if Enum.empty?(players) do
-      IO.puts("Closing room #{room_id} for good: #{MapSet.to_list(players)}")
       Manager.delete_room(room_id)
       {:stop, :normal, state}
     else
@@ -45,7 +43,6 @@ defmodule HumanPerceptron.Rooms.RoomPresence do
   def handle_info({:DOWN, _ref, :process, pid, _reason}, state) do
     players_left = Map.get(state, :players) |> MapSet.delete(pid)
 
-    IO.puts("Player left, num of players: #{players_left |> MapSet.size()}")
     if Enum.empty?(players_left) do
       Process.send_after(self(), :empty_room, @time_to_deletion)
     end
