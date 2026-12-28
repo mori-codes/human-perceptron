@@ -58,6 +58,8 @@ defmodule HumanPerceptron.Rooms.Bots do
   @impl true
   def handle_continue(:start_consuming_buffer, state) do
     send(self(), :extract_bot_message)
+    Process.send_after(self(), :take_damage, 10000)
+
     {:noreply, state}
   end
 
@@ -78,6 +80,14 @@ defmodule HumanPerceptron.Rooms.Bots do
   def handle_info(:extract_bot_message, state) do
     state = State.consume_buffer(state)
     Process.send_after(self(), :extract_bot_message, Enum.random(1000..2500))
+
+    {:noreply, state, {:continue, :updates}}
+  end
+
+  @impl true
+  def handle_info(:take_damage, state) do
+    state = State.take_damage(state)
+    Process.send_after(self(), :take_damage, 10000)
 
     {:noreply, state, {:continue, :updates}}
   end

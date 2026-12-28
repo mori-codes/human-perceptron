@@ -1,17 +1,18 @@
 defmodule HumanPerceptron.Rooms.State do
+  alias HumanPerceptron.Rooms.MessageBuffer
+
   defstruct id: nil,
             state: :waiting,
             players: %{},
             messages: [],
             bots: %{},
-            messages_buffer: [],
+            messages_buffer: MessageBuffer.init(),
             hp: 100,
             # TODO, have a list of topics
             stream_topic: "Reacting to cat videos",
             stream_title: "Waiting...",
             stream_buffer: [],
             available_names: [],
-            message_id_counter: 0,
             moderator_id: 0
 
   @personalities [
@@ -45,15 +46,9 @@ defmodule HumanPerceptron.Rooms.State do
 
   def new_message(room, player, message) do
     room
-    |> Map.update(:messages_buffer, [{player, message}], fn prev -> [{player, message} | prev] end)
-  end
-
-  @spec new_messages(
-          room :: room(),
-          messages :: []
-        ) :: room()
-  def new_messages(room, []) do
-    room
+    |> Map.update!(:messages_buffer, fn prev ->
+      MessageBuffer.add_player_message(prev, player, message)
+    end)
   end
 
   @spec new_messages(
@@ -61,12 +56,13 @@ defmodule HumanPerceptron.Rooms.State do
           messages :: [%{bitstring() => bitstring()}]
         ) :: room()
   def new_messages(room, messages) do
-    messages = Enum.map(messages, fn message -> {message["user"], message["message"]} end)
-
-    room |> Map.update(:messages_buffer, messages, fn prev -> Enum.concat(prev, messages) end)
+    room
+    |> Map.update!(:messages_buffer, fn prev ->
+      MessageBuffer.add_bot_messages(prev, messages)
+    end)
   end
 
-  @spec new_stream_title(room:: room(), stream_title: bitstring()) :: room()
+  @spec new_stream_title(room :: room(), stream_title: bitstring()) :: room()
   def new_stream_title(room, stream_title) do
     if stream_title do
       room |> Map.put(:stream_title, stream_title)
@@ -84,17 +80,17 @@ defmodule HumanPerceptron.Rooms.State do
   end
 
   @spec consume_buffer(room :: room()) :: room()
-  def consume_buffer(%{messages_buffer: []} = room) do
-    room
-  end
-
-  @spec consume_buffer(room :: room()) :: room()
   def consume_buffer(room) do
-    [message | rest] = room.messages_buffer
+    case MessageBuffer.consume(room.messages_buffer) do
+      {:empty, buffer} ->
+        room
+        |> Map.put(:messages_buffer, buffer)
 
-    room
-    |> Map.update(:messages, [message], fn prev -> [message | prev] end)
-    |> Map.put(:messages_buffer, rest)
+      {message, buffer} ->
+        room
+        |> Map.put(:messages_buffer, buffer)
+        |> Map.update!(:messages, fn prev -> [message | prev] end)
+    end
   end
 
   defp generate_bots(room, amount) do
@@ -115,7 +111,6 @@ defmodule HumanPerceptron.Rooms.State do
     generate_bots(bots, usernames, remaining - 1)
   end
 
-  # TODO: Check if real_id is already inside
   def join_room(room, real_id) do
     case room.players[real_id] do
       nil ->
@@ -200,5 +195,14 @@ defmodule HumanPerceptron.Rooms.State do
     bots = room.bots |> Enum.map(fn {username, _} -> username end)
 
     Enum.shuffle(players ++ bots)
+  end
+
+  @spec take_damage(room :: room()) :: room()
+  def take_damage(%{messages_buffer: buffer} = room) do
+    {damage, buffer} = MessageBuffer.drain_dmg(buffer)
+
+    room
+    |> Map.put(:messages_buffer, buffer)
+    |> Map.update!(:hp, fn prev -> max(0, prev - damage) end)
   end
 end

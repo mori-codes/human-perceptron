@@ -46,26 +46,28 @@
 
 <div>
   <h1 class="text-3xl font-semibold">{@room_id}</h1>
-  
+
   <p class="mt-1 mb-2">You are {@player_tag}</p>
-  <.hp amount="50"/>
+  <.hp amount={@reputation} />
   <.live_component
     module={HumanPerceptronWeb.Room.Components.Stream}
     id="stream"
     streaming={@streaming}
     stream_title={@stream_title}
   />
-  
+
   <button phx-click="start_generation" class="bg-black p-2 rounded-md font-semibold text-white">Start Generation</button>
   <div class="flex flex-col-reverse max-h-125 overflow-auto mt-4">
-    <div :for={{user, message} <- @messages} class="message">
+    <div :for={{user, message, id} <- @messages} class="message" id={"message-#{id}"}>
       <strong>{user}:</strong> {message}
     </div>
   </div>
-  
-  <.form id="chat-submission" for={@chat_form} phx-submit="chat_submit">
+
+  <.form id="chat-submission" for={@chat_form} phx-submit="chat_submit" phx-change="message_update">
     <div class="chat-box">
-      <textarea placeholder="Chat here" name="chat-message" />
+      <textarea placeholder="Chat here" name="chat-message">{
+        Phoenix.HTML.Form.normalize_value("textarea", @chat_form["chat-message"].value)
+      }</textarea>
       <button type="submit"><.icon name="arrow-turn-down-left" /></button>
     </div>
   </.form>

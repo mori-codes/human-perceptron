@@ -45,11 +45,21 @@ defmodule HumanPerceptronWeb.Room.Index do
   end
 
   defp assign_room_data(socket) do
-    socket |> assign_room_state() |> assign_player_role() |> assign_players() |> assign_stream() |> assign_messages()
+    socket
+    |> assign_room_state()
+    |> assign_reputation()
+    |> assign_player_role()
+    |> assign_players()
+    |> assign_stream()
+    |> assign_messages()
   end
 
   defp assign_room_state(%{assigns: %{room: room}} = socket) do
     socket |> assign(:room_state, Bots.get_room(room).state)
+  end
+
+  defp assign_reputation(%{assigns: %{room: room}} = socket) do
+    socket |> assign(:reputation, Bots.get_room(room).hp)
   end
 
   defp assign_players(%{assigns: %{room: room}} = socket) do
@@ -57,7 +67,9 @@ defmodule HumanPerceptronWeb.Room.Index do
   end
 
   defp assign_stream(%{assigns: %{room: room}} = socket) do
-    socket |> assign(:stream_title, Bots.get_room(room).stream_title) |> assign(:streaming, Bots.get_room(room).stream_buffer)
+    socket
+    |> assign(:stream_title, Bots.get_room(room).stream_title)
+    |> assign(:streaming, Bots.get_room(room).stream_buffer)
   end
 
   defp assign_messages(%{assigns: %{room: room}} = socket) do
@@ -71,7 +83,11 @@ defmodule HumanPerceptronWeb.Room.Index do
   end
 
   defp assign_chat_form(socket) do
-    socket |> assign(:chat_form, to_form(%{"chat-message" => nil}, as: :user))
+    socket |> assign(:chat_form, to_form(%{"chat-message" => ""}, as: :user))
+  end
+
+  defp assign_chat_form(socket, msg) do
+    socket |> assign(:chat_form, to_form(%{"chat-message" => msg}, as: :user))
   end
 
   @impl true
@@ -92,7 +108,11 @@ defmodule HumanPerceptronWeb.Room.Index do
         %{assigns: %{room: room, player_tag: player_tag}} = socket
       ) do
     Bots.submit_message(room, player_tag, chat_message)
-    {:noreply, socket}
+    {:noreply, socket |> assign_chat_form()}
+  end
+
+  def handle_event("message_update", %{"chat-message" => chat_message}, socket) do
+    {:noreply, socket |> assign_chat_form(chat_message)}
   end
 
   @impl true

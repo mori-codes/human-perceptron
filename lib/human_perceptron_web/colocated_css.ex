@@ -2,12 +2,7 @@ defmodule HumanPerceptronWeb.ColocatedCSS do
   use Phoenix.LiveView.ColocatedCSS
 
   @impl true
-  def transform("style", _attrs, css, meta) do
-    IO.inspect(
-      {meta.file, meta.line, css},
-      label: "COLOCATED CSS TRANSFORM"
-    )
-
+  def transform("style", _attrs, css, _meta) do
     {:ok, css, []}
   end
 end
