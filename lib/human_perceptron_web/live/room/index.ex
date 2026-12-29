@@ -19,8 +19,7 @@ defmodule HumanPerceptronWeb.Room.Index do
          |> assign_room_id(id)
          |> assign_room(room)
          |> assign_player_tag()
-         |> assign_room_data()
-         |> assign_chat_form()}
+         |> assign_room_data()}
     end
   end
 
@@ -82,14 +81,6 @@ defmodule HumanPerceptronWeb.Room.Index do
     socket |> assign(:player_role, Bots.get_player_role(room, user_id))
   end
 
-  defp assign_chat_form(socket) do
-    socket |> assign(:chat_form, to_form(%{"chat-message" => ""}, as: :user))
-  end
-
-  defp assign_chat_form(socket, msg) do
-    socket |> assign(:chat_form, to_form(%{"chat-message" => msg}, as: :user))
-  end
-
   @impl true
   def handle_info(:new, socket) do
     {:noreply, socket |> assign_room_data()}
@@ -99,20 +90,6 @@ defmodule HumanPerceptronWeb.Room.Index do
   def handle_event("start_generation", _payload, %{assigns: %{room: room}} = socket) do
     Bots.generate_interactions(room)
     {:noreply, socket}
-  end
-
-  @impl true
-  def handle_event(
-        "chat_submit",
-        %{"chat-message" => chat_message},
-        %{assigns: %{room: room, player_tag: player_tag}} = socket
-      ) do
-    Bots.submit_message(room, player_tag, chat_message)
-    {:noreply, socket |> assign_chat_form()}
-  end
-
-  def handle_event("message_update", %{"chat-message" => chat_message}, socket) do
-    {:noreply, socket |> assign_chat_form(chat_message)}
   end
 
   @impl true

@@ -1,0 +1,69 @@
+<div class={@class}>
+  <style :type={HumanPerceptronWeb.ColocatedCSS}>
+    .chat-box {
+
+      textarea {
+        width: 100%;
+        height: 100px;
+        padding: calc(var(--spacing) * 2);
+        resize: none;
+        border-top: 1px solid var(--color-gray-700);
+      }
+
+      textarea:focus {
+        outline: 0;
+      }
+
+      .utils {
+        padding: calc(var(--spacing) * 4);
+        display: flex;
+        align-items: center;
+        justify-content: right;
+        gap: calc(var(--spacing) * 2)
+      }
+
+      .message-length {
+        opacity: 0;
+        transition: opacity 0.2s ease-out
+      }
+
+      &:has(textarea:focus) .message-length {
+        opacity: 1;
+      }
+
+      button {
+        background: var(--color-black);
+        color: var(--color-white);
+        padding: calc(var(--spacing) * 2);
+        border-radius: var(--radius-sm);
+        transition: opacity 0.2s ease-out
+      }
+
+      button:disabled {
+        opacity: 0.5
+      }
+
+      svg {
+        height: 16px
+      }
+    }
+  </style>
+
+  <.form
+    id="chat-submission"
+    for={@chat_form}
+    phx-target={@myself}
+    phx-submit="chat_submit"
+    phx-change="message_update"
+  >
+    <div class="chat-box">
+      <textarea placeholder="Chat here" name="chat-message">{
+        Phoenix.HTML.Form.normalize_value("textarea", @chat_form["chat-message"].value)
+      }</textarea>
+      <div class="utils">
+        <span class="message-length">{@chat_form["chat-message"].value |> String.length()}/300</span>
+        <button type="submit" disabled={@chat_form["chat-message"].value |> String.length() == 0}><.icon name="arrow-turn-down-left" /></button>
+      </div>
+    </div>
+  </.form>
+</div>

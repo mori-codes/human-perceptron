@@ -1,5 +1,5 @@
 defmodule HumanPerceptronWeb.Room.Components.Stream do
-  use Phoenix.LiveComponent
+  use HumanPerceptronWeb, :live_component
 
   def update(assigns, socket) do
     messages = assigns.streaming |> Enum.reverse()
