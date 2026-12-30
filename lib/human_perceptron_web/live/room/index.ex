@@ -47,6 +47,7 @@ defmodule HumanPerceptronWeb.Room.Index do
     socket
     |> assign_room_state()
     |> assign_reputation()
+    |> assign_timer()
     |> assign_player_role()
     |> assign_players()
     |> assign_stream()
@@ -59,6 +60,10 @@ defmodule HumanPerceptronWeb.Room.Index do
 
   defp assign_reputation(%{assigns: %{room: room}} = socket) do
     socket |> assign(:reputation, Bots.get_room(room).hp)
+  end
+
+  defp assign_timer(%{assigns: %{room: room}} = socket) do
+    socket |> assign(:timer, Bots.get_room(room).timer)
   end
 
   defp assign_players(%{assigns: %{room: room}} = socket) do
@@ -84,6 +89,11 @@ defmodule HumanPerceptronWeb.Room.Index do
   @impl true
   def handle_info(:new, socket) do
     {:noreply, socket |> assign_room_data()}
+  end
+
+  @impl true
+  def handle_info({:timer, _value}, socket) do
+    {:noreply, socket |> assign_timer()}
   end
 
   @impl true

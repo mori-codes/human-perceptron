@@ -1,8 +1,8 @@
-<div class="max-h-dvh max-w-dvw overflow-hidden flex flex-col">
+<div class="h-dvh max-w-dvw overflow-hidden flex flex-col">
   <header class="px-2 py-1 bg-red-300">
     This is coming from <code class="bg-gray-400 p-1 rounded-sm text-white">app.html.heex</code>
   </header>
-  <main class="grow min-h-0 flex">
+  <main class="grow flex items-center">
     <.flash_group flash={@flash} />
     {@inner_content}
   </main>

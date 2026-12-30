@@ -13,7 +13,8 @@ defmodule HumanPerceptron.Rooms.State do
             stream_title: "Waiting...",
             stream_buffer: [],
             available_names: [],
-            moderator_id: 0
+            moderator_id: 0,
+            timer: 10
 
   @personalities [
     "You like to emote a lot. You barely talk. Spamming emotes is your life",
@@ -204,5 +205,10 @@ defmodule HumanPerceptron.Rooms.State do
     room
     |> Map.put(:messages_buffer, buffer)
     |> Map.update!(:hp, fn prev -> max(0, prev - damage) end)
+  end
+
+  @spec count_down(room:: room()) :: room()
+  def count_down(room) do
+    room |> Map.update!(:timer, fn prev -> if prev == 0, do: 10, else: prev - 1 end)
   end
 end

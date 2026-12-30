@@ -28,7 +28,16 @@ let csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("
 let liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: {_csrf_token: csrfToken},
-  hooks: {...colocatedHooks}
+  hooks: {...colocatedHooks},
+  metadata: {
+    keyup: (e, el) => {
+      return {
+        key: e.key,
+        metaKey: e.metaKey,
+        shiftKey: e.shiftKey
+      }
+    }
+  }
 })
 
 // Show progress bar on live navigation and form submits

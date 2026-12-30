@@ -1,4 +1,4 @@
-<div>
+<div class={@class}>
   <style :type={HumanPerceptronWeb.ColocatedCSS}>
     .hp-bar {
       corner-shape: bevel;
@@ -7,12 +7,12 @@
     }
   </style>
 
-  <h2 class="text-xl">
-    Reputation: <span class="font-black">{@amount}/100</span>
-  </h2>
+  <h6 class="text-xl font-extreme">
+    {@amount}
+  </h6>
   <div
     class={[
-      "hp-bar h-4 w-80 bg-red-900/50 relative overflow-hidden",
+      "hp-bar h-4 w-full bg-red-900/50 relative overflow-hidden",
       "after:w-full after:h-full after:bg-red-700 after:absolute after:left-0 after:scale-x-(--progress) after:origin-left after:transition-transform"
     ]}
     style={

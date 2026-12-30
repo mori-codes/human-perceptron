@@ -57,13 +57,40 @@
     phx-change="message_update"
   >
     <div class="chat-box">
-      <textarea placeholder="Chat here" name="chat-message">{
+      <textarea
+        id="message-box"
+        phx-hook=".TextareaHandler"
+        placeholder="Chat here"
+        name="chat-message"
+        maxlength="300"
+      >{
         Phoenix.HTML.Form.normalize_value("textarea", @chat_form["chat-message"].value)
       }</textarea>
       <div class="utils">
         <span class="message-length">{@chat_form["chat-message"].value |> String.length()}/300</span>
-        <button type="submit" disabled={@chat_form["chat-message"].value |> String.length() == 0}><.icon name="arrow-turn-down-left" /></button>
+        <button
+          id="submit-chat-message"
+          type="submit"
+          disabled={@chat_form["chat-message"].value |> String.length() == 0}
+        ><.icon name="arrow-turn-down-left" /></button>
       </div>
     </div>
   </.form>
+
+  <script :type={Phoenix.LiveView.ColocatedHook} name=".TextareaHandler">
+    export default {
+        mounted() {
+            const target = this.el
+            const submitButton = document.getElementById("submit-chat-message")
+
+            this.el.addEventListener("keydown", (event) => {
+              if (event.key === "Enter" && event.shiftKey === false) {
+                event.preventDefault()
+                submitButton.click()
+              }
+            })
+            
+        },
+    }
+  </script>
 </div>

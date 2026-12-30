@@ -1,0 +1,25 @@
+<div>
+  <style :type={HumanPerceptronWeb.ColocatedCSS}>
+    .tick {
+      height: 27px;
+      width: 10px;
+      corner-shape: bevel;
+      border-top-left-radius: 7px;
+      border-bottom-right-radius: 7px;
+      transform: rotateZ(45deg);
+      transition: background-color 0.2s ease-out
+    }
+  </style>
+
+  <p>
+    Next check
+  </p>
+  <div class="flex gap-2">
+  <div
+  :for={i <- 0..4}
+  class={[
+    "tick border-2 border-red-700",
+    @time > i * 2 and "bg-red-700"
+  ]}></div>
+  </div>
+</div>

@@ -15,7 +15,7 @@ defmodule HumanPerceptron.Rooms.Bots do
     GenServer.cast(server, :generate)
   end
 
-  def join_room(server, user_id)do
+  def join_room(server, user_id) do
     GenServer.cast(server, {:join, user_id})
   end
 
@@ -56,16 +56,27 @@ defmodule HumanPerceptron.Rooms.Bots do
   end
 
   @impl true
+  def handle_continue(:take_damage, state) do
+    state = State.take_damage(state)
+
+    {:noreply, state, {:continue, :updates}}
+  end
+
+  @impl true
   def handle_continue(:start_consuming_buffer, state) do
     send(self(), :extract_bot_message)
-    Process.send_after(self(), :take_damage, 10000)
+    Process.send_after(self(), :count_down, 1000)
 
     {:noreply, state}
   end
 
   @impl true
   def handle_info({:new_batch, data}, state) do
-    state = state |> State.new_stream_title(data["stream_title"]) |> State.new_messages(data["messages"]) |> State.new_stream_chunk(data["stream"])
+    state =
+      state
+      |> State.new_stream_title(data["stream_title"])
+      |> State.new_messages(data["messages"])
+      |> State.new_stream_chunk(data["stream"])
 
     {:noreply, state, {:continue, :start_consuming_buffer}}
   end
@@ -84,11 +95,13 @@ defmodule HumanPerceptron.Rooms.Bots do
   end
 
   @impl true
-  def handle_info(:take_damage, state) do
-    state = State.take_damage(state)
-    Process.send_after(self(), :take_damage, 10000)
+  def handle_info(:count_down, state) do
+    state = State.count_down(state)
+    Process.send_after(self(), :count_down, 1000)
+    Phoenix.PubSub.broadcast(HumanPerceptron.PubSub, "room-update-#{state.id}", {:timer, state.timer})
 
-    {:noreply, state, {:continue, :updates}}
+
+    if state.timer == 0, do: {:noreply, state, {:continue, :take_damage}}, else: {:noreply, state}
   end
 
   @impl true
