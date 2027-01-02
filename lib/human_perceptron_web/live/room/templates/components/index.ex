@@ -1,5 +1,5 @@
 defmodule HumanPerceptronWeb.Room.Components do
-  use Phoenix.Component
+  use HumanPerceptronWeb, :html
 
   embed_templates "templates/*"
 end

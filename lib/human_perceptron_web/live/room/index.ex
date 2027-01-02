@@ -19,7 +19,9 @@ defmodule HumanPerceptronWeb.Room.Index do
          |> assign_room_id(id)
          |> assign_room(room)
          |> assign_player_tag()
-         |> assign_room_data()}
+         |> assign_selected_user()
+         |> assign_room_data()
+        }
     end
   end
 
@@ -109,6 +111,21 @@ defmodule HumanPerceptronWeb.Room.Index do
   end
 
   @impl true
+  def handle_event("message_clicked", payload, %{assigns: %{room: room}} = socket) do
+
+    {:noreply, assign_selected_user(socket, %{
+      player: payload["player"],
+      message_id: payload["id"],
+      player_messages: Bots.get_player_messages(room, payload["player"])
+    })}
+  end
+
+  @impl true
+  def handle_event("clear_selected_player", _payload, socket) do
+    {:noreply, assign_selected_user(socket)}
+  end
+
+  @impl true
   def render(%{room_state: room_state} = assigns) do
     case room_state do
       :waiting -> wait(assigns)
@@ -119,5 +136,14 @@ defmodule HumanPerceptronWeb.Room.Index do
 
   defp get_room_by_id(room_id, connected) do
     Manager.get_room(room_id, connected)
+  end
+
+
+  defp assign_selected_user(socket) do
+    socket |> assign(:selected_user, nil)
+  end
+
+  defp assign_selected_user(socket, data) do
+    socket |> assign(:selected_user, data)
   end
 end

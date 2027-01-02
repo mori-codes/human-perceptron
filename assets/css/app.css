@@ -7,12 +7,12 @@
 @source "../../_build/dev/phoenix-colocated/human_perceptron/*/"; 
 
 @font-face {
-  font-family: "Black Ops";
-  src: url("/fonts/BlackOpsOne-Regular.ttf");
+  font-family: "Jaro";
+  src: url("/fonts/Jaro-Regular-VariableFont_opsz.ttf");
   font-weight: 400;
   font-style: normal;
 }
 
 .font-extreme {
-    font-family: "Black Ops";
+    font-family: "Jaro";
 }

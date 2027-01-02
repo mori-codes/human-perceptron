@@ -207,8 +207,13 @@ defmodule HumanPerceptron.Rooms.State do
     |> Map.update!(:hp, fn prev -> max(0, prev - damage) end)
   end
 
-  @spec count_down(room:: room()) :: room()
+  @spec count_down(room :: room()) :: room()
   def count_down(room) do
     room |> Map.update!(:timer, fn prev -> if prev == 0, do: 10, else: prev - 1 end)
+  end
+
+  @spec get_player_messages(room :: room(), player_tag :: bitstring()) :: list()
+  def get_player_messages(room, player_tag) do
+    room.messages |> Enum.filter(fn {player, _text, _id} -> player == player_tag end)
   end
 end

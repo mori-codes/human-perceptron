@@ -1,0 +1,35 @@
+<div class="chatter-popup">
+  <style :type={HumanPerceptronWeb.ColocatedCSS}>
+    .chatter-popup {
+        position: absolute;
+        position-anchor: --player-overview;
+        top: anchor(top);
+        right: anchor(left);
+
+        max-width: 300px;
+        padding: calc(var(--spacing) * 2);
+        box-shadow: 2px 2px var(--color-black);
+        border: 1px solid var(--color-black);
+        background-color: var(--color-white);
+        margin-right: calc(var(--spacing) * 2);
+    }
+  </style>
+  <h3 class="font-bold mb-2">{@player}</h3>
+
+  <div class="bg-black px-2 py-1 text-white w-fit text-sm">
+    Messages: {length(@messages)}
+  </div>
+
+  <div class="max-h-40 mb-2 overflow-y-auto p-2 border">
+    <div :for={{user, message, id} <- @messages} id={"selected-message-#{id}"}>
+      {user}: {message}
+    </div>
+  </div>
+
+  <div class="flex gap-2">
+    <button class="basis-1/2 px-2 py-1 bg-black text-white">Ban</button>
+    <button phx-click="clear_selected_player" class="basis-1/2 px-2 py-1 border">
+      Cancel
+    </button>
+  </div>
+</div>
